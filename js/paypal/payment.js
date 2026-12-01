@@ -19,9 +19,6 @@ class PayPalPayment {
         this.renderPromise = null;
         this.reviewContainerInterval = null;
         this.abortController = new AbortController();
-        this.isFirecheckout = false;
-        this.firecheckoutObserver = null;
-        this.firecheckoutObserverTimer = null;
 
         this.init();
     }
@@ -36,7 +33,6 @@ class PayPalPayment {
     }
 
     start() {
-        this.isFirecheckout = !!document.getElementById('firecheckout-form');
         this.setupEventListeners();
         this.checkAndInitialize();
     }
@@ -44,43 +40,6 @@ class PayPalPayment {
     setupEventListeners() {
         this.setupPaymentMethodHandling();
         this.setupPaymentButtonHandling();
-        this.setupFirecheckoutObserver();
-    }
-
-    /**
-     * FireCheckout re-renders parts of its form (including the review
-     * buttons area) over ajax when addresses or shipping methods change.
-     * Watch for the PayPal container disappearing while our method is
-     * selected and re-render the buttons in place.
-     */
-    setupFirecheckoutObserver() {
-        if (!this.isFirecheckout) return;
-
-        const form = document.getElementById('firecheckout-form');
-        this.firecheckoutObserver = new MutationObserver(() => {
-            if (this.firecheckoutObserverTimer) {
-                clearTimeout(this.firecheckoutObserverTimer);
-            }
-            this.firecheckoutObserverTimer = setTimeout(() => {
-                if (this.getCurrentPaymentMethod() !== this.config.methodCode) return;
-                const reviewContainer = document.getElementById(this.config.reviewButtonContainerId);
-                if (!reviewContainer) return;
-
-                if (!document.getElementById(this.config.containerId)) {
-                    this.buttonInitialized = false;
-                    this.initializePayPalButton();
-                    return;
-                }
-
-                // Partial ajax re-renders (address/shipping updates) can put a
-                // fresh, visible place-order button back next to our buttons.
-                const checkoutButton = reviewContainer.querySelector('button.btn-checkout');
-                if (checkoutButton && checkoutButton.style.display !== 'none') {
-                    checkoutButton.style.display = 'none';
-                }
-            }, 150);
-        });
-        this.firecheckoutObserver.observe(form, { childList: true, subtree: true });
     }
 
     setupPaymentButtonHandling() {
@@ -163,9 +122,6 @@ class PayPalPayment {
 
         if (!checkoutButton) {
             reviewContainer.prepend(paypalContainer);
-        } else if (this.isFirecheckout) {
-            checkoutButton.style.display = 'none';
-            checkoutButton.before(paypalContainer);
         } else {
             checkoutButton.remove();
             const pleaseWaitSpan = reviewContainer.querySelector('span.please-wait');
@@ -206,7 +162,7 @@ class PayPalPayment {
 
     handleRenderError(error, reviewContainer, paypalContainer) {
         paypalContainer?.remove();
-        this.restoreCheckoutButton(reviewContainer);
+        this.recreateCheckoutButton(reviewContainer);
         this.buttonInitialized = false;
     }
 
@@ -241,8 +197,6 @@ class PayPalPayment {
         this.showLoadingMask();
 
         try {
-            await this.saveFirecheckoutAddresses();
-
             const requestBody = new URLSearchParams({
                 form_key: this.config.formKey,
                 funding_source: source
@@ -371,50 +325,6 @@ class PayPalPayment {
         this.showError(this.config.cancelMessage);
     }
 
-    /**
-     * FireCheckout only writes the address form to the quote when Place Order submits it, and that
-     * button is hidden behind the PayPal one. Without this the PayPal order and the Magento order are
-     * built from a quote that never received the email, telephone or full address the buyer typed.
-     */
-    async saveFirecheckoutAddresses() {
-        const urls = this.isFirecheckout ? window.checkout?.urls : null;
-        const form = document.getElementById('firecheckout-form');
-        if (!urls?.billing_address || !form) {
-            return;
-        }
-
-        const formData = new URLSearchParams(new FormData(form));
-        const post = async (url) => {
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Requested-With': 'XMLHttpRequest',
-                },
-                body: formData,
-                credentials: 'same-origin',
-                signal: this.abortController.signal
-            });
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            const result = await response.json().catch(() => ({}));
-            if (result?.error) {
-                const message = Array.isArray(result.message) ? result.message.join('\n') : result.message;
-                throw new Error(message || 'Unable to save the checkout address.');
-            }
-        };
-
-        await post(urls.billing_address);
-
-        const sameAsBilling = form.querySelector('[name="billing[use_for_shipping]"]');
-        const shipsToBillingAddress = !sameAsBilling
-            || (sameAsBilling.type === 'checkbox' ? sameAsBilling.checked : sameAsBilling.value === '1');
-        if (!shipsToBillingAddress && urls.shipping_address) {
-            await post(urls.shipping_address);
-        }
-    }
-
     validateForm() {
         const form = document.getElementById('firecheckout-form') ||
             document.getElementById('co-payment-form');
@@ -424,17 +334,6 @@ class PayPalPayment {
         const isValid = form.checkValidity();
         if (!isValid) {
             form.reportValidity();
-        }
-
-        // FireCheckout keeps its section-level checks — shipping method, payment method,
-        // agreements — in checkout.validator.afterValidate, and the only thing that runs them is
-        // the Place Order button we hide in renderButton(). A bare Validation() pass cannot stand
-        // in for it: the shipping method radios carry no field-validator class, so nothing below
-        // would notice the customer never picked one. Defer to FireCheckout's own validator so the
-        // shopper gets the inline error instead of a round-trip to PayPal.
-        const firecheckoutValidator = this.isFirecheckout ? window.checkout?.validator : null;
-        if (firecheckoutValidator) {
-            return firecheckoutValidator.validate() && isValid;
         }
 
         if (typeof Validation !== 'undefined') {
@@ -473,29 +372,12 @@ class PayPalPayment {
 
         if (selectedMethod !== this.config.methodCode) {
             this.removePayPalButton();
-            this.restoreCheckoutButton(reviewContainer);
-            return;
-        }
-
-        if (this.isFirecheckout) {
-            // FireCheckout never re-renders the buttons area on its own:
-            // render the PayPal buttons in place instead of removing the
-            // container and waiting for the next step render like onepage.
-            this.initializePayPalButton();
+            this.recreateCheckoutButton(reviewContainer);
             return;
         }
 
         this.buttonInitialized = false;
         reviewContainer.remove();
-    }
-
-    restoreCheckoutButton(reviewContainer) {
-        const button = reviewContainer.querySelector('button.btn-checkout');
-        if (button) {
-            button.style.display = '';
-            return;
-        }
-        this.recreateCheckoutButton(reviewContainer);
     }
 
     removePayPalButton() {
@@ -577,15 +459,6 @@ class PayPalPayment {
         if (this.reviewContainerInterval) {
             clearInterval(this.reviewContainerInterval);
             this.reviewContainerInterval = null;
-        }
-
-        if (this.firecheckoutObserver) {
-            this.firecheckoutObserver.disconnect();
-            this.firecheckoutObserver = null;
-        }
-        if (this.firecheckoutObserverTimer) {
-            clearTimeout(this.firecheckoutObserverTimer);
-            this.firecheckoutObserverTimer = null;
         }
 
         this.removePayPalButton();
