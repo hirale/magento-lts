@@ -2212,6 +2212,21 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Profile/Collection.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Catalog_Model_Mysql4_Convert::$_productEntity has no type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Catalog_Model_Mysql4_Convert::$_productsBySku has no type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Catalog_Model_Mysql4_Convert::$_skuAttribute has no type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Directory_Model_Country::$_format has no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Directory/Model/Country.php',

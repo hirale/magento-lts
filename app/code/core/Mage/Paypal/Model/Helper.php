@@ -19,7 +19,6 @@ use PaypalServerSdkLib\Http\ApiResponse;
  */
 class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
 {
-    // Error messages
     private const ERROR_ZERO_AMOUNT = 'PayPal does not support processing orders with zero amount. To complete your purchase, proceed to the standard checkout process.';
 
     private const ERROR_UNVERIFIED_PAYMENT = 'Unable to verify the PayPal payment. Please restart PayPal checkout.';
@@ -98,9 +97,6 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
 
     /**
      * Logs an error message and exception details if debugging is enabled.
-     *
-     * @param string    $message   the error message
-     * @param Exception $exception the exception object
      */
     public function logError(string $message, Exception $exception): void
     {
@@ -135,6 +131,21 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
     }
 
     /**
+     * Re-request the shipping rates and recollect the totals, so the quote prices the selected method.
+     *
+     * Always through collectTotals(), never collectShippingRates() alone: requestShippingRates() writes the raw,
+     * base-currency rate price straight into shipping_amount (a known core quirk; Total_Shipping::collect() is
+     * what converts it back). On its own it would leave the unconverted amount on the address, which then rides
+     * into the order and its invoice while grand_total keeps the converted value.
+     */
+    public function recollectShippingTotals(Mage_Sales_Model_Quote $quote): void
+    {
+        $quote->getShippingAddress()->setCollectShippingRates(true);
+        $quote->setTotalsCollectedFlag(false);
+        $quote->collectTotals();
+    }
+
+    /**
      * Ensure physical quotes have a valid selected shipping method.
      *
      * Mage_Sales_Model_Service_Quote::_validate() enforces this at submit time, which for PayPal
@@ -155,14 +166,7 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
 
         $address = $quote->getShippingAddress();
         if ($refreshRates) {
-            // Refresh the rates through collectTotals() rather than calling collectShippingRates()
-            // directly: requestShippingRates() writes the raw, base-currency rate price straight into
-            // shipping_amount (a known core quirk — Total_Shipping::collect() is what converts it back).
-            // Calling it on its own would leave the address holding the unconverted amount, which then
-            // rides into the order and its invoice while grand_total keeps the converted value.
-            $address->setCollectShippingRates(true);
-            $quote->setTotalsCollectedFlag(false);
-            $quote->collectTotals();
+            $this->recollectShippingTotals($quote);
         }
 
         $method = (string) $address->getShippingMethod();
@@ -333,7 +337,15 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
             return false;
         }
 
-        $rawDetails = $quote->getPayment()->getAdditionalInformation(Mage_Sales_Model_Order_Payment_Transaction::RAW_DETAILS);
+        return $this->hasRecordedPaypalCharge($quote->getPayment());
+    }
+
+    /**
+     * Whether a PayPal capture or authorization has been recorded on the payment.
+     */
+    public function hasRecordedPaypalCharge(Mage_Payment_Model_Info $payment): bool
+    {
+        $rawDetails = $payment->getAdditionalInformation(Mage_Sales_Model_Order_Payment_Transaction::RAW_DETAILS);
         if (!is_array($rawDetails)) {
             return false;
         }
@@ -454,7 +466,6 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
     /**
      * Handle API error response
      *
-     * @param  ApiResponse                 $response       API response
      * @param  string                      $defaultMessage Default error message
      * @throws Mage_Paypal_Model_Exception
      */
@@ -464,14 +475,18 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
         // Carry the raw error payload: PAYER_ACTION_REQUIRED handling needs the
         // payer-action link PayPal ships inside the failed response's links.
         $result = $response->getResult();
-        throw new Mage_Paypal_Model_Exception($errorMsg, is_array($result) ? $result : []);
+        if (!is_array($result)) {
+            $decoded = json_decode((string) $response->getBody(), true);
+            $result = is_array($decoded) ? $decoded : [];
+        }
+
+        throw new Mage_Paypal_Model_Exception($errorMsg, $result);
     }
 
     /**
      * Extract comprehensive error message from PayPal API response
      *
-     * @param ApiResponse $response       API response
-     * @param string      $defaultMessage Default error message
+     * @param string $defaultMessage Default error message
      */
     public function extractErrorMessage(ApiResponse $response, string $defaultMessage): string
     {
@@ -845,8 +860,7 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
     /**
      * Add order status comment
      *
-     * @param string      $action        Action performed (captured, authorized, etc.)
-     * @param null|string $transactionId Transaction ID
+     * @param string $action Action performed (captured, authorized, etc.)
      */
     public function addOrderComment(
         Mage_Sales_Model_Order|Mage_Sales_Model_Quote $quote,

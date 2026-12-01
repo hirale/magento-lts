@@ -3252,16 +3252,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option/Api.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Product_Option_Type_File::_assertResolvesInside() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option/Type/File.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Product_Option_Type_File::_throwInvalidFilePath() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option/Type/File.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Product_Type_Abstract::_removeNotApplicableAttributes() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Abstract.php',
@@ -4975,6 +4965,96 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Dataflow_Model_Convert_Validator_Interface::validate() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Validator/Interface.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::addProductToStore() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::exportAttributeOptions() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::exportAttributeSets() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::exportAttributes() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::exportCategories() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::exportImageGallery() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::exportProductLinks() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::exportProducts() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::exportProductsInCategories() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::exportProductsInStores() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::getConnection() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::getProductAttributeOption() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::getProductEntity() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::getProductIdBySku() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::getSelect() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::getSkuAttribute() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::getTable() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Mysql4_Convert::importProducts() has no return type specified.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Dataflow_Model_Profile::_parseGuiData() has no return type specified.',
@@ -7142,11 +7222,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../get.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Function sendNotFoundPage() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../get.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Archive_Helper_File::_checkFileOpened() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Mage/Archive/Helper/File.php',
@@ -9135,11 +9210,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LoggerTest::testLog() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LoggerTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Object@anonymous/tests/unit/Varien/Filter/TemplateTest.php:31::getConfig() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Varien/Filter/TemplateTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

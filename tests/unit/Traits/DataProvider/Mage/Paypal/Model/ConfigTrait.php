@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Paypal\Model;
 
+use Iterator;
+
 trait ConfigTrait
 {
     /**
@@ -109,6 +111,54 @@ trait ConfigTrait
                     'retry_http_methods' => 'unknown',
                 ],
             ],
+        ];
+    }
+
+    /**
+     * @return Iterator<string, array{string, string}>
+     */
+    public static function provideButtonTypeData(): Iterator
+    {
+        yield 'PayPal logo' => ['', 'paypal'];
+        yield 'checkout' => ['checkout', 'checkout'];
+        yield 'buy now' => ['buynow', 'buynow'];
+        yield 'pay' => ['pay', 'pay'];
+        yield 'label without a v6 type' => ['', 'installment'];
+    }
+
+    /**
+     * Each case: the funding source the request names, the one the order is built with
+     * (Pay Later enabled, Credit disabled).
+     *
+     * @return array<string, array{0: null|string, 1: string}>
+     */
+    public static function provideFundingSourceData(): array
+    {
+        return [
+            'PayPal wallet' => ['paypal', 'paypal'],
+            'enabled Pay Later' => ['paylater', 'paylater'],
+            'disabled Credit' => ['credit', 'paypal'],
+            'method the store does not offer' => ['p24', 'paypal'],
+            'nothing named' => [null, 'paypal'],
+        ];
+    }
+
+    /**
+     * Each case: the page, the purchase currency, the billing country, the Payment Action, whether EPS is offered.
+     *
+     * @return array<string, array{0: string, 1: string, 2: string, 3: string, 4: bool}>
+     */
+    public static function provideLocalPaymentMethodData(): array
+    {
+        return [
+            'checkout in euros from Austria' => ['checkout', 'EUR', 'AT', 'capture', true],
+            'currency and country in lower case' => ['checkout', 'eur', 'at', 'capture', true],
+            'cart shortcut' => ['cart', 'EUR', 'AT', 'capture', false],
+            'product shortcut' => ['product-details', 'EUR', 'AT', 'capture', false],
+            'US dollars' => ['checkout', 'USD', 'AT', 'capture', false],
+            'billed in Germany' => ['checkout', 'EUR', 'DE', 'capture', false],
+            'no billing country yet' => ['checkout', 'EUR', '', 'capture', false],
+            'Payment Action Authorize' => ['checkout', 'EUR', 'AT', 'authorize', false],
         ];
     }
 }

@@ -12,13 +12,13 @@
         <payment>
             <groups>
                 <paypal translate="label" module="paypal">
-                    <label>PayPal Express Checkout</label>
+                    <label>PayPal</label>
                     <show_in_default>1</show_in_default>
                     <show_in_website>1</show_in_website>
                     <show_in_store>1</show_in_store>
                     <sort_order>10</sort_order>
                     <expanded>1</expanded>
-                    <comment>Accept payments with PayPal Express Checkout.</comment>
+                    <comment>Accept payments with PayPal, Pay Later and PayPal Credit.</comment>
                     <fields>
 
                         <active translate="label comment">
@@ -28,8 +28,7 @@
                             <sort_order>5</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
-                            <comment>If you want to use PayPal Express Checkout, you must complete
-                                the settings below.</comment>
+                            <comment>If you want to use PayPal, you must complete the settings below.</comment>
                         </active>
 
                         <general translate="label" module="paypal" type="group">
@@ -38,11 +37,16 @@
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
                             <expanded>1</expanded>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
                                 <merchant_country translate="label comment">
                                     <label>Merchant Country</label>
-                                    <comment><![CDATA[If not specified, Default Country from General Config will be
-                                        used. <a href="https://developer.paypal.com/docs/multiparty/seller-onboarding/#country-eligibility" target="_blank">Learn more about PayPal Supported Countries.</a>]]></comment>
+                                    <comment><![CDATA[If not specified, Default Country from General Config will be used. <a href="https://developer.paypal.com/docs/multiparty/seller-onboarding/#country-eligibility" target="_blank">Learn more about PayPal Supported Countries.</a>]]></comment>
                                     <frontend_type>select</frontend_type>
                                     <source_model>paypal/system_config_source_merchantCountry</source_model>
                                     <backend_model>paypal/system_config_backend_merchantCountry</backend_model>
@@ -65,7 +69,7 @@
                                     <sort_order>20</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment>Enter the title for the PayPal Express Checkout button.</comment>
+                                    <comment>The payment method name shown at checkout and on orders.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -82,11 +86,7 @@
                                     <sort_order>30</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment>Select whether to authorize or capture the payment
-                                        immediately. Note: Authorization is not supported for
-                                        multishipping orders and will automatically use capture
-                                        instead.<br /><br />When using Authorize, funds are reserved
-                                        for up to 29 days, but it's best to capture within 3 days.</comment>
+                                    <comment>Select whether to authorize or capture the payment immediately. Note: Authorization is not supported for multishipping orders and will automatically use capture instead.<br /><br />When using Authorize, funds are reserved for up to 29 days, but it's best to capture within 3 days.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -104,6 +104,12 @@
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
                             <expanded>1</expanded>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
                                 <client_id translate="label comment">
                                     <label>Client ID</label>
@@ -146,9 +152,7 @@
                                     <sort_order>30</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment>Enable this option to use the PayPal Sandbox
-                                        environment for
-                                        testing.</comment>
+                                    <comment>Enable this option to use the PayPal Sandbox environment for testing.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -165,58 +169,13 @@
                             <sort_order>30</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
-                                <button_shape translate="label comment">
-                                    <label>Button Shape</label>
-                                    <frontend_type>select</frontend_type>
-                                    <source_model>paypal/system_config_source_buttonShapes</source_model>
-                                    <config_path>payment/paypal/button_shape</config_path>
-                                    <sort_order>10</sort_order>
-                                    <show_in_default>1</show_in_default>
-                                    <show_in_website>1</show_in_website>
-                                    <comment><![CDATA[Select the shape of the PayPal button.<a href="https://developer.paypal.com/sdk/js/reference/#shape" target="_blank">Learn more about PayPal button shapes</a>]]></comment>
-                                    <depends>
-                                        <active>
-                                            <value>1</value>
-                                            <fieldset>paypal</fieldset>
-                                        </active>
-                                    </depends>
-                                    <required>1</required>
-                                </button_shape>
-                                <button_color translate="label comment">
-                                    <label>Button Color</label>
-                                    <frontend_type>select</frontend_type>
-                                    <source_model>paypal/system_config_source_buttonColors</source_model>
-                                    <config_path>payment/paypal/button_color</config_path>
-                                    <sort_order>20</sort_order>
-                                    <show_in_default>1</show_in_default>
-                                    <show_in_website>1</show_in_website>
-                                    <comment><![CDATA[Select the color of the PayPal button.<a href="https://developer.paypal.com/sdk/js/reference/#color" target="_blank">Learn more about PayPal button colors</a>]]></comment>
-                                    <depends>
-                                        <active>
-                                            <value>1</value>
-                                            <fieldset>paypal</fieldset>
-                                        </active>
-                                    </depends>
-                                    <required>1</required>
-                                </button_color>
-                                <button_layout translate="label comment">
-                                    <label>Button Layout</label>
-                                    <frontend_type>select</frontend_type>
-                                    <source_model>paypal/system_config_source_buttonLayouts</source_model>
-                                    <config_path>payment/paypal/button_layout</config_path>
-                                    <sort_order>30</sort_order>
-                                    <show_in_default>1</show_in_default>
-                                    <show_in_website>1</show_in_website>
-                                    <comment><![CDATA[Select the layout of the PayPal button.<a href="https://developer.paypal.com/sdk/js/reference/#layout" target="_blank">Learn more about PayPal button layouts</a>]]></comment>
-                                    <depends>
-                                        <active>
-                                            <value>1</value>
-                                            <fieldset>paypal</fieldset>
-                                        </active>
-                                    </depends>
-                                    <required>1</required>
-                                </button_layout>
                                 <button_label translate="label comment">
                                     <label>Button Label</label>
                                     <frontend_type>select</frontend_type>
@@ -225,8 +184,7 @@
                                     <sort_order>40</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment><![CDATA[Select the label for the PayPal button.
-                                        <a href="https://developer.paypal.com/sdk/js/reference/#label" target="_blank">Learn more about PayPal button labels</a>]]></comment>
+                                    <comment>Label of the PayPal button at checkout. The product and cart page shortcuts always read Buy Now and Checkout.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -235,24 +193,23 @@
                                     </depends>
                                     <required>1</required>
                                 </button_label>
-                                <button_message translate="label comment">
-                                    <label>Button Message</label>
-                                    <frontend_type>select</frontend_type>
-                                    <source_model>adminhtml/system_config_source_yesno</source_model>
-                                    <config_path>payment/paypal/button_message</config_path>
+                                <funding_sources translate="label comment">
+                                    <label>Additional Payment Buttons</label>
+                                    <frontend_type>multiselect</frontend_type>
+                                    <source_model>paypal/system_config_source_fundingSources</source_model>
+                                    <config_path>payment/paypal/funding_sources</config_path>
+                                    <can_be_empty>1</can_be_empty>
                                     <sort_order>50</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment><![CDATA[Select the message to display on the PayPal button.
-                                        <a href="https://developer.paypal.com/sdk/js/reference/#message" target="_blank">Learn more about PayPal button messages</a>]]></comment>
+                                    <comment>Buttons shown next to the PayPal button. Each one only appears when PayPal offers that payment method to the buyer: Pay Later in supported countries, PayPal Credit in the US and UK.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
                                             <fieldset>paypal</fieldset>
                                         </active>
                                     </depends>
-                                    <required>1</required>
-                                </button_message>
+                                </funding_sources>
                                 <visible_on_product translate="label comment">
                                     <label>Show on Product Page</label>
                                     <frontend_type>select</frontend_type>
@@ -293,6 +250,12 @@
                             <sort_order>40</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
                                 <api_timeout translate="label comment">
                                     <label>API Timeout</label>
@@ -302,8 +265,7 @@
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
                                     <validate>validate-digits validate-zero-or-greater</validate>
-                                    <comment>Timeout in seconds for PayPal SDK API calls. Use 0 for
-                                        the SDK default.</comment>
+                                    <comment>Timeout in seconds for PayPal SDK API calls. Use 0 for the SDK default.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -319,8 +281,7 @@
                                     <sort_order>20</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment>Retry transient PayPal SDK HTTP failures. Keep retry
-                                        counts low for checkout paths.</comment>
+                                    <comment>Retry transient PayPal SDK HTTP failures. Keep retry counts low for checkout paths.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -336,8 +297,7 @@
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
                                     <validate>validate-digits validate-zero-or-greater</validate>
-                                    <comment>Maximum number of retry attempts after the first
-                                        request.</comment>
+                                    <comment>Maximum number of retry attempts after the first request.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -388,8 +348,7 @@
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
                                     <validate>validate-digits validate-zero-or-greater</validate>
-                                    <comment>Maximum retry wait time in seconds. Use 0 for the SDK
-                                        default.</comment>
+                                    <comment>Maximum retry wait time in seconds. Use 0 for the SDK default.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -423,8 +382,7 @@
                                     <sort_order>80</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment>Comma-separated HTTP status codes that should trigger a
-                                        retry.</comment>
+                                    <comment>Comma-separated HTTP status codes that should trigger a retry.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -442,8 +400,7 @@
                                     <sort_order>90</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment>HTTP methods eligible for retry. Retrying POST is
-                                        unsafe without idempotency keys.</comment>
+                                    <comment>HTTP methods eligible for retry. Retrying POST is unsafe without idempotency keys.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -460,6 +417,12 @@
                             <sort_order>50</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
                                 <webhook_enabled translate="label comment">
                                     <label>Enable Webhooks</label>
@@ -484,8 +447,7 @@
                                     <sort_order>20</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment>PayPal REST webhook ID from the PayPal developer
-                                        dashboard.</comment>
+                                    <comment>PayPal REST webhook ID from the PayPal developer dashboard.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -503,8 +465,7 @@
                                     <sort_order>30</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment>Persist verified webhook events first and process
-                                        business effects from cron.</comment>
+                                    <comment>Persist verified webhook events first and process business effects from cron.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -538,8 +499,7 @@
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
                                     <validate>validate-digits validate-zero-or-greater</validate>
-                                    <comment>Number of days to retain processed and ignored webhook
-                                        events.</comment>
+                                    <comment>Number of days to retain processed and ignored webhook events.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -556,6 +516,12 @@
                             <sort_order>60</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
                                 <debug translate="label comment">
                                     <label>Debug Mode</label>
@@ -565,8 +531,7 @@
                                     <sort_order>10</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment>Enable this option to log PayPal API requests and
-                                        responses.</comment>
+                                    <comment>Enable this option to log PayPal API requests and responses.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
@@ -582,10 +547,7 @@
                                     <sort_order>20</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment>Email address that receives alerts when PayPal
-                                        authorizations are
-                                        about to expire. Leave empty to use the General Contact
-                                        email.</comment>
+                                    <comment>Email address that receives alerts when PayPal authorizations are about to expire. Leave empty to use the General Contact email.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>

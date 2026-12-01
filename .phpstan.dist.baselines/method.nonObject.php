@@ -1187,11 +1187,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Config.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Config.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method loadModulesConfiguration() on Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Config.php',
@@ -1380,26 +1375,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setCanLoadExtJs() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Api/RoleController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getCacheSaveLock() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/CacheController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method reinit() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/CacheController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method releaseCacheSaveLock() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/CacheController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method saveCache() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/CacheController.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getBreadcrumbsJavascript() on Mage_Core_Block_Abstract|false.',
@@ -1622,39 +1597,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/CreateController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method addComment() on Mage_Sales_Model_Order_Creditmemo|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/CreditmemoController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getCommentsCollection() on Mage_Sales_Model_Order_Creditmemo|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/CreditmemoController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method sendUpdateEmail() on Mage_Sales_Model_Order_Creditmemo|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/CreditmemoController.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method toHtml() on Mage_Core_Block_Abstract|false.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/CreditmemoController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method addComment() on Mage_Sales_Model_Order_Invoice|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/InvoiceController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method save() on Mage_Sales_Model_Order_Invoice|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/InvoiceController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method sendUpdateEmail() on Mage_Sales_Model_Order_Invoice|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/InvoiceController.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setCommentText() on Mage_Sales_Model_Order_Invoice|false.',
@@ -1668,11 +1613,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method addComment() on Mage_Sales_Model_Order_Shipment|true.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/ShipmentController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method addComment() on bool|Mage_Sales_Model_Order_Shipment.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/ShipmentController.php',
 ];
@@ -1718,17 +1658,12 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method save() on bool|Mage_Sales_Model_Order_Shipment.',
-    'count' => 2,
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/ShipmentController.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method sendEmail() on Mage_Sales_Model_Order_Shipment|true.',
     'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/ShipmentController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method sendUpdateEmail() on bool|Mage_Sales_Model_Order_Shipment.',
-    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/ShipmentController.php',
 ];
 $ignoreErrors[] = [
@@ -1832,16 +1767,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/System/StoreController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isReadOnly() on Mage_Core_Model_Store|Mage_Core_Model_Store_Group|Mage_Core_Model_Website|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/System/StoreController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method load() on Mage_Core_Model_Store|Mage_Core_Model_Store_Group|Mage_Core_Model_Website|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/System/StoreController.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method addData() on Varien_Object|true.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Tax/RateController.php',
@@ -1875,11 +1800,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setCanLoadExtJs() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/UrlrewriteController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Api/Helper/Data.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method children() on Varien_Simplexml_Element|false.',
@@ -1940,11 +1860,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method loadModulesConfiguration() on Mage_Core_Model_Config|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Wsdl/Config.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method extendChild() on SimpleXMLElement|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Wsdl/Config/Element.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getEverythingAllowed() on Mage_Api2_Model_Acl_Global_Rule_Tree|false.',
@@ -2063,12 +1978,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
-    'count' => 5,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
-    'count' => 1,
+    'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
 ];
 $ignoreErrors[] = [
@@ -2079,11 +1989,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getValue() on Mage_Sales_Model_Quote_Item_Option|null.',
     'count' => 7,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isMultiSelection() on Mage_Bundle_Model_Option|null.',
-    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
 ];
 $ignoreErrors[] = [
@@ -4207,6 +4112,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Adapter/Io.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method children() on Mage_Core_Model_Config_Element|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Mysql4/Catalogold.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method asArray() on Mage_Core_Model_Config_Element|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Directory/Model/Observer.php',
@@ -4255,16 +4170,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method streamStat() on resource|Varien_Io_File.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Helper/Download.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method fetchCol() on Varien_Db_Adapter_Interface|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Link/UrlAudit.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method select() on Varien_Db_Adapter_Interface|false.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Link/UrlAudit.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getDownloadableData() on Mage_Catalog_Model_Product|null.',
@@ -4947,17 +4852,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Payment/Model/Observer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method collectTotals() on Mage_Sales_Model_Order|Mage_Sales_Model_Quote|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAllVisibleItems() on Mage_Sales_Model_Order|Mage_Sales_Model_Quote|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getDiscountAmount() on Mage_Sales_Model_Order_Address|Mage_Sales_Model_Quote_Address|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
 ];
@@ -4968,26 +4863,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getQuoteCurrencyCode() on Mage_Sales_Model_Order|Mage_Sales_Model_Quote|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getShippingAddress() on Mage_Sales_Model_Order|Mage_Sales_Model_Quote|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getShippingAmount() on Mage_Sales_Model_Order_Address|Mage_Sales_Model_Quote_Address|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getSubtotal() on Mage_Sales_Model_Order|Mage_Sales_Model_Quote|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getTaxAmount() on Mage_Sales_Model_Order_Address|Mage_Sales_Model_Quote_Address|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
 ];
@@ -5023,22 +4898,12 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getResult() on PaypalServerSdkLib\\Http\\ApiResponse|null.',
-    'count' => 5,
+    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Payment.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method isError() on PaypalServerSdkLib\\Http\\ApiResponse|null.',
-    'count' => 5,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Payment.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method save() on Mage_Sales_Model_Order_Payment|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Payment.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method setAdditionalInformation() on Mage_Sales_Model_Order_Payment|false.',
-    'count' => 1,
+    'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Payment.php',
 ];
 $ignoreErrors[] = [
@@ -5998,7 +5863,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getDestCountryId() on Varien_Object|null.',
-    'count' => 8,
+    'count' => 7,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl.php',
 ];
 $ignoreErrors[] = [
@@ -6622,11 +6487,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/controllers/Adminhtml/Widget/InstanceController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method validate() on bool|Mage_Widget_Model_Widget_Instance.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Widget/controllers/Adminhtml/Widget/InstanceController.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setWidgetType() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/controllers/Adminhtml/WidgetController.php',
@@ -6690,11 +6550,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method isShipSeparately() on Mage_Sales_Model_Order_Item|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/shipment/packaging/grid.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getFormated() on Mage_Sales_Model_Order_Address|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/info.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getLabel() on Varien_Object|null.',
@@ -6972,12 +6827,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Db/Adapter/Pdo/Mysql.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method bindParam() on object|resource.',
+    'rawMessage' => 'Cannot call method bindParam() on PDOStatement|null.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Db/Statement/Pdo/Mysql.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method execute() on object|resource.',
+    'rawMessage' => 'Cannot call method execute() on PDOStatement|null.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Db/Statement/Pdo/Mysql.php',
 ];
@@ -6990,16 +6845,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method extend() on Varien_Simplexml_Element|false.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Simplexml/Config.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Block/System/Convert/Profile/RunTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method setNode() on Mage_Core_Model_Config|null.',
-    'count' => 2,
-    'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Block/System/Convert/Profile/RunTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getCache() on Mage_Core_Model_Config|null.',

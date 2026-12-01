@@ -73,7 +73,7 @@ class Mage_Paypal_Model_Express_ShortcutState extends Mage_Core_Model_Abstract
             $payment->unsAdditionalInformation($key);
         }
 
-        $payment->setData(Mage_Paypal_Model_Payment::PAYPAL_ORDER_ID, null)
+        $payment->setData(Mage_Paypal_Model_Payment::PAYPAL_ORDER_ID)
             ->setPaypalCorrelationId(null)
             ->setTransactionId(null)
             ->setIsTransactionClosed(false);
@@ -124,7 +124,7 @@ class Mage_Paypal_Model_Express_ShortcutState extends Mage_Core_Model_Abstract
     {
         $value = (string) $quote->getPayment()->getAdditionalInformation($key);
         if ($value === '') {
-            $value = (string) $this->_getCheckoutSession()->getData($key);
+            return (string) $this->_getCheckoutSession()->getData($key);
         }
 
         return $value;

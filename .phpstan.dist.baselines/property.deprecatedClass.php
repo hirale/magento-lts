@@ -2,6 +2,11 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property $_itemsCollection references deprecated class Mage_Catalog_Model_Resource_Eav_Mysql4_Product_Compare_Item_Collection in its type.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/Compare/Sidebar.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property $_productCollection references deprecated class Mage_Wishlist_Model_Resource_Product_Collection in its type:
 after 1.4.2.0',
     'count' => 1,

@@ -9,28 +9,10 @@
 
 declare(strict_types=1);
 
+use PaypalServerSdkLib\Models\CheckoutPaymentIntent;
+
 class Mage_Paypal_Model_Config extends Varien_Object
 {
-    public const BUTTON_SHAPE_RECT = 'rect';
-
-    public const BUTTON_SHAPE_PILL = 'pill';
-
-    public const BUTTON_SHAPE_SHARP = 'sharp';
-
-    public const BUTTON_COLOR_GOLD = 'gold';
-
-    public const BUTTON_COLOR_BLUE = 'blue';
-
-    public const BUTTON_COLOR_SILVER = 'silver';
-
-    public const BUTTON_COLOR_WHITE = 'white';
-
-    public const BUTTON_COLOR_BLACK = 'black';
-
-    public const BUTTON_LAYOUT_VERTICAL = 'vertical';
-
-    public const BUTTON_LAYOUT_HORIZONTAL = 'horizontal';
-
     public const BUTTON_LABEL_PAYPAL = 'paypal';
 
     public const BUTTON_LABEL_CHECKOUT = 'checkout';
@@ -39,7 +21,21 @@ class Mage_Paypal_Model_Config extends Varien_Object
 
     public const BUTTON_LABEL_PAY = 'pay';
 
-    public const BUTTON_LABEL_INSTALLMENT = 'installment';
+    public const PAGE_TYPE_CHECKOUT = 'checkout';
+
+    public const PAGE_TYPE_CART = 'cart';
+
+    public const PAGE_TYPE_PRODUCT = 'product-details';
+
+    public const FUNDING_SOURCE_PAYPAL = 'paypal';
+
+    public const FUNDING_SOURCE_TYPE_WALLET = 'wallet';
+
+    public const FUNDING_SOURCE_TYPE_LOCAL = 'local';
+
+    public const XML_PATH_FUNDING_SOURCES = 'global/paypal/funding_sources';
+
+    public const CONFIG_FIELD_FUNDING_SOURCES = 'funding_sources';
 
     /**
      * API credentials cache, keyed by store id so website-scoped
@@ -95,12 +91,10 @@ class Mage_Paypal_Model_Config extends Varien_Object
         }
 
         $storeKey = (string) $storeId;
-        if (!isset($this->_cachedCredentials[$storeKey])) {
-            $this->_cachedCredentials[$storeKey] = [
-                'client_id' => (string) $this->getConfigData('client_id'),
-                'client_secret' => (string) Mage::helper('core')->decrypt($this->getConfigData('client_secret')),
-            ];
-        }
+        $this->_cachedCredentials[$storeKey] ??= [
+            'client_id' => (string) $this->getConfigData('client_id'),
+            'client_secret' => (string) Mage::helper('core')->decrypt($this->getConfigData('client_secret')),
+        ];
 
         return $this->_cachedCredentials[$storeKey];
     }
@@ -138,19 +132,168 @@ class Mage_Paypal_Model_Config extends Varien_Object
     }
 
     /**
-     * Retrieves an array of configuration settings for the PayPal button.
-     *
-     * @return array<string, bool|string>
+     * URL of the PayPal JavaScript SDK v6 core script.
      */
-    public function getButtonConfiguration(): array
+    public function getSdkUrl(): string
     {
+        return rtrim($this->getEndpoint(), '/') . '/web-sdk/v6/core' . ($this->isDebugEnabled() ? '?debug=true' : '');
+    }
+
+    /**
+     * The SDK button type for the configured label; empty for the plain PayPal logo.
+     */
+    public function getButtonType(): string
+    {
+        $label = (string) $this->getConfigData('button_label');
+
+        return in_array($label, [self::BUTTON_LABEL_CHECKOUT, self::BUTTON_LABEL_BUYNOW, self::BUTTON_LABEL_PAY], true)
+            ? $label
+            : '';
+    }
+
+    /**
+     * Settings the storefront passes to PayPalSdk.renderButtons().
+     *
+     * @param null|string $countryCode the buyer's billing country, when the page knows it
+     * @return array{sdkUrl: string, clientId: string, pageType: string, locale: string, currencyCode: string,
+     *               amount: string, buttonType: string, testBuyerCountry: string,
+     *               buttons: list<array{source: string, label: string, tag: string, session: string, component: string, fields: list<string>}>}
+     */
+    public function getSdkConfig(
+        string $pageType,
+        string $currencyCode,
+        ?float $amount = null,
+        ?string $buttonType = null,
+        ?string $countryCode = null
+    ): array {
+        $buttons = [];
+        foreach ($this->getFundingSourcesFor($pageType, $currencyCode, $countryCode) as $code => $source) {
+            $buttons[] = [
+                'source' => $code,
+                'label' => Mage::helper('paypal')->__($source['label'] !== '' ? $source['label'] : $code),
+                'tag' => $source['tag'],
+                'session' => $source['session'],
+                'component' => $source['component'],
+                'fields' => $source['fields'],
+            ];
+        }
+
         return [
-            'shape' => (string) $this->getConfigData('button_shape'),
-            'color' => (string) $this->getConfigData('button_color'),
-            'layout' => (string) $this->getConfigData('button_layout'),
-            'label' => (string) $this->getConfigData('button_label'),
-            'message' => (bool) $this->getConfigData('button_message'),
+            'sdkUrl' => $this->getSdkUrl(),
+            'clientId' => $this->getApiCredentials()['client_id'],
+            'pageType' => $pageType,
+            'locale' => str_replace('_', '-', Mage::app()->getLocale()->getLocaleCode()),
+            'currencyCode' => $currencyCode,
+            'amount' => $amount !== null && $amount > 0 ? number_format($amount, 2, '.', '') : '',
+            'buttonType' => $buttonType ?? $this->getButtonType(),
+            // PayPal offers a local payment method by the buyer's location; a sandbox buyer is rarely in the right one
+            'testBuyerCountry' => $this->isSandbox() ? (string) $countryCode : '',
+            'buttons' => $buttons,
         ];
+    }
+
+    /**
+     * Every funding source registered under global/paypal/funding_sources, in button order.
+     *
+     * A module adds one with a node naming its label, button element and SDK session; the merchant then
+     * switches it on in the Additional Payment Buttons setting. A required one (the PayPal wallet) is always
+     * shown. payment_source_model (a Mage_Paypal_Model_Funding_SourceInterface) builds the payment source
+     * when the PayPal wallet's is not the right one.
+     *
+     * A local payment method (type local) also names its SDK component, the payment fields the buyer fills in,
+     * and the currencies and billing countries it serves. It is offered only at checkout, which knows the
+     * billing address, and only with Payment Action Capture: PayPal completes such an order on approval.
+     *
+     * @return array<string, array{label: string, tag: string, session: string, required: bool, payment_source_model: string,
+     *                             type: string, component: string, fields: list<string>, currencies: list<string>, countries: list<string>}>
+     */
+    public function getRegisteredFundingSources(): array
+    {
+        $node = Mage::app()->getConfig()->getNode(self::XML_PATH_FUNDING_SOURCES);
+        if (!$node instanceof Mage_Core_Model_Config_Element) {
+            return [];
+        }
+
+        $sources = [];
+        $sortOrders = [];
+        foreach ($node->children() as $code => $source) {
+            $sources[$code] = [
+                'label' => (string) $source->label,
+                'tag' => (string) $source->button_tag,
+                'session' => (string) $source->session,
+                'required' => (string) $source->required === '1',
+                'payment_source_model' => (string) $source->payment_source_model,
+                'type' => (string) $source->type === self::FUNDING_SOURCE_TYPE_LOCAL ? self::FUNDING_SOURCE_TYPE_LOCAL : self::FUNDING_SOURCE_TYPE_WALLET,
+                'component' => (string) $source->sdk_component,
+                'fields' => $this->splitList((string) $source->payment_fields),
+                'currencies' => array_map(strtoupper(...), $this->splitList((string) $source->currencies)),
+                'countries' => array_map(strtoupper(...), $this->splitList((string) $source->countries)),
+            ];
+            $sortOrders[$code] = (int) $source->sort_order;
+        }
+
+        uksort($sources, static fn(string $left, string $right): int => $sortOrders[$left] <=> $sortOrders[$right]);
+
+        return $sources;
+    }
+
+    /**
+     * The registered funding sources the store shows, in button order.
+     *
+     * @return array<string, array{label: string, tag: string, session: string, required: bool, payment_source_model: string,
+     *                             type: string, component: string, fields: list<string>, currencies: list<string>, countries: list<string>}>
+     */
+    public function getFundingSources(): array
+    {
+        $enabled = array_map(trim(...), explode(',', (string) $this->getConfigData(self::CONFIG_FIELD_FUNDING_SOURCES)));
+
+        return array_filter(
+            $this->getRegisteredFundingSources(),
+            static fn(array $source, string $code): bool => $source['required'] || in_array($code, $enabled, true),
+            ARRAY_FILTER_USE_BOTH,
+        );
+    }
+
+    /**
+     * The funding sources the store shows on a page for a purchase in a currency, by a buyer billed in a country.
+     *
+     * @return array<string, array{label: string, tag: string, session: string, required: bool, payment_source_model: string,
+     *                             type: string, component: string, fields: list<string>, currencies: list<string>, countries: list<string>}>
+     */
+    public function getFundingSourcesFor(string $pageType, string $currencyCode, ?string $countryCode): array
+    {
+        $currencyCode = strtoupper($currencyCode);
+        $countryCode = strtoupper((string) $countryCode);
+        $isCapture = $this->getPaymentAction() !== strtolower(CheckoutPaymentIntent::AUTHORIZE);
+
+        return array_filter(
+            $this->getFundingSources(),
+            static fn(array $source): bool => $source['type'] !== self::FUNDING_SOURCE_TYPE_LOCAL
+                || ($pageType === self::PAGE_TYPE_CHECKOUT
+                    && $isCapture
+                    && ($source['currencies'] === [] || in_array($currencyCode, $source['currencies'], true))
+                    && ($source['countries'] === [] || in_array($countryCode, $source['countries'], true))),
+        );
+    }
+
+    /**
+     * The funding source the buyer clicked, or the PayPal wallet when the store does not offer it for this purchase.
+     */
+    public function normalizeFundingSource(?string $fundingSource, string $pageType, string $currencyCode, ?string $countryCode): string
+    {
+        $fundingSource = (string) $fundingSource;
+
+        return array_key_exists($fundingSource, $this->getFundingSourcesFor($pageType, $currencyCode, $countryCode))
+            ? $fundingSource
+            : self::FUNDING_SOURCE_PAYPAL;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function splitList(string $value): array
+    {
+        return array_values(array_filter(array_map(trim(...), explode(',', $value)), static fn(string $item): bool => $item !== ''));
     }
 
     /**

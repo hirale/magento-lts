@@ -77,7 +77,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Request/Internal.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Catalog_Block_Widget_Link::$_entityResource (Mage_Catalog_Model_Resource_Abstract|null) does not accept object.',
+    'rawMessage' => 'Property Mage_Catalog_Block_Widget_Link::$_entityResource (Mage_Catalog_Model_Resource_Eav_Mysql4_Abstract|null) does not accept object.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Category/Widget/Link.php',
 ];
@@ -107,7 +107,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/Widget/Html/Pager.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Catalog_Block_Widget_Link::$_entityResource (Mage_Catalog_Model_Resource_Abstract|null) does not accept object.',
+    'rawMessage' => 'Property Mage_Catalog_Block_Widget_Link::$_entityResource (Mage_Catalog_Model_Resource_Eav_Mysql4_Abstract|null) does not accept object.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/Widget/Link.php',
 ];
@@ -205,11 +205,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Cms_Model_Wysiwyg_Images_Storage::$_config (Mage_Core_Model_Config_Element) does not accept Mage_Core_Model_Config_Element|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Cms/Model/Wysiwyg/Images/Storage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_ConfigurableSwatches_Helper_Productlist::$_swatchAttribute (Mage_Catalog_Model_Product_Type_Configurable_Attribute|false|null) does not accept Mage_Catalog_Model_Product_Type_Configurable_Attribute|Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/ConfigurableSwatches/Helper/Productlist.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Core_Controller_Varien_Action::$_request (Mage_Core_Controller_Request_Http) does not accept Zend_Controller_Request_Abstract.',

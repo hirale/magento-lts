@@ -2,9 +2,18 @@
     margin: 10px 0;
 }
 
+/* The buttons stack at the full width of the order review, as PayPal's own checkout shows them */
 .paypal-button-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
     min-height: 35px;
     margin: 10px 0;
+}
+
+.paypal-button-container > * {
+    width: 100%;
 }
 
 .paypal-button-container[data-loading="true"] {
@@ -26,6 +35,9 @@
 
 .paypal-express-shortcut {
     clear: both;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     margin: 12px 0 0;
     max-width: 320px;
     min-height: 40px;
@@ -97,4 +109,9 @@
 
 .paypal-express-review-actions {
     margin-top: 20px;
+}
+
+/* PayPal's samples size the payment field container; its frame leaves room below the input otherwise */
+.paypal-payment-field {
+    height: 80px;
 }

@@ -25,52 +25,26 @@ class Mage_Paypal_Block_Form extends Mage_Payment_Block_Form
     }
 
     /**
-     * Retrieves the configuration for the PayPal button.
+     * Settings for rendering the PayPal SDK v6 buttons at checkout.
+     *
+     * @return array<string, mixed>
      */
-    public function getButtonConfig(): array
+    public function getSdkConfig(): array
     {
-        return Mage::helper('paypal')->getButtonConfig();
-    }
+        $billingAddress = $this->getQuote()?->getBillingAddress();
+        $config = Mage::helper('paypal')->getConfig()->getSdkConfig(
+            Mage_Paypal_Model_Config::PAGE_TYPE_CHECKOUT,
+            $this->getCurrencyCode(),
+            $this->getAmount(),
+            null,
+            $billingAddress instanceof Mage_Sales_Model_Quote_Address ? (string) $billingAddress->getCountryId() : null,
+        );
+        // Prefills the name field of a local payment method
+        $config['payerName'] = $billingAddress instanceof Mage_Sales_Model_Quote_Address
+            ? trim($billingAddress->getFirstname() . ' ' . $billingAddress->getLastname())
+            : '';
 
-    /**
-     * Retrieves the PayPal API endpoint URL.
-     */
-    public function getEndpointUrl(): string
-    {
-        return Mage::helper('paypal')->getConfig()->getEndpoint();
-    }
-
-    /**
-     * Retrieves the PayPal client ID from the API credentials.
-     */
-    public function getClientId(): string
-    {
-        return Mage::helper('paypal')->getConfig()->getApiCredentials()['client_id'];
-    }
-
-    /**
-     * Constructs and retrieves the full URL for the PayPal JavaScript SDK.
-     */
-    public function getSdkUrl(): string
-    {
-        $intent = Mage::getSingleton('paypal/config')->getPaymentAction();
-
-        $params = [
-            'client-id' => $this->getClientId(),
-            'components' => 'buttons',
-            'intent' => (string) $intent,
-            'currency' => Mage::app()->getStore()->getCurrentCurrencyCode(),
-        ];
-        if (Mage::getSingleton('paypal/config')->isDebugEnabled()) {
-            $params['debug'] = 'true';
-        }
-
-        $baseUrl = $this->getEndpointUrl();
-        if (!str_ends_with($baseUrl, '/')) {
-            $baseUrl .= '/';
-        }
-
-        return $baseUrl . 'sdk/js?' . http_build_query($params);
+        return $config;
     }
 
     /**
@@ -78,7 +52,18 @@ class Mage_Paypal_Block_Form extends Mage_Payment_Block_Form
      */
     public function getAmount(): float
     {
-        return (float) $this->getMethod()->getQuote()->getGrandTotal();
+        return (float) $this->getQuote()?->getGrandTotal();
+    }
+
+    /**
+     * Checkout hands the method its quote through the payment info instance.
+     */
+    public function getQuote(): ?Mage_Sales_Model_Quote
+    {
+        $info = $this->getMethod()->getInfoInstance();
+        $quote = $info instanceof Mage_Sales_Model_Quote_Payment ? $info->getQuote() : null;
+
+        return $quote instanceof Mage_Sales_Model_Quote ? $quote : null;
     }
 
     /**

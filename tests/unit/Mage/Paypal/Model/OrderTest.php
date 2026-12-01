@@ -14,6 +14,8 @@ namespace OpenMage\Tests\Unit\Mage\Paypal\Model;
 use Mage;
 use Mage_Core_Model_Session;
 use Mage_Paypal_Model_Cart;
+use Mage_Paypal_Model_Config;
+use Mage_Paypal_Model_Funding_SourceInterface;
 use Mage_Paypal_Model_Helper;
 use Mage_Paypal_Model_Order as Subject;
 use Mage_Sales_Model_Quote;
@@ -23,7 +25,10 @@ use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Paypal\Model\OrderTrait;
 use PaypalServerSdkLib\Models\Builders\AmountWithBreakdownBuilder;
 use PaypalServerSdkLib\Models\Builders\ItemBuilder;
 use PaypalServerSdkLib\Models\Builders\MoneyBuilder;
+use PaypalServerSdkLib\Models\Builders\PaymentSourceBuilder;
 use PaypalServerSdkLib\Models\Builders\PurchaseUnitRequestBuilder;
+use PaypalServerSdkLib\Models\Builders\VenmoWalletRequestBuilder;
+use ReflectionMethod;
 
 final class OrderTest extends OpenMageTest
 {
@@ -49,33 +54,28 @@ final class OrderTest extends OpenMageTest
      *
      * No synthetic "Rounding Adjustment" line items may be appended.
      *
-     * @param list<array{float, float, int}> $items
+     * @param list<array{float, int}> $items
      * @dataProvider provideRoundingScenarios
      * @group Model
      */
-    public function testReconcileCartForPaypalBalances(array $items, ?float $shipping, float $grandTotal, string $currency): void
+    public function testReconcileCartForPaypalBalances(array $items, float $tax, ?float $shipping, float $grandTotal, string $currency): void
     {
         $helper = Mage::helper('paypal');
         $itemObjects = [];
         $sumItems = 0.0;
-        $sumTax = 0.0;
 
-        foreach ($items as [$price, $tax, $qty]) {
-            $builder = ItemBuilder::init(
+        foreach ($items as [$price, $qty]) {
+            $itemObjects[] = ItemBuilder::init(
                 'Test item',
                 MoneyBuilder::init($currency, $helper->formatPrice($price, $currency))->build(),
                 (string) $qty,
-            );
-            if ($tax > 0) {
-                $builder->tax(MoneyBuilder::init($currency, $helper->formatPrice($tax, $currency))->build());
-            }
-
-            $itemObjects[] = $builder->build();
+            )->build();
             $sumItems += $price * $qty;
-            $sumTax   += $tax * $qty;
         }
 
-        $totals = [];
+        $totals = [
+            Mage_Paypal_Model_Cart::TOTAL_TAX => MoneyBuilder::init($currency, $helper->formatPrice($tax, $currency))->build(),
+        ];
         if ($shipping !== null) {
             $totals[Mage_Paypal_Model_Cart::TOTAL_SHIPPING] = MoneyBuilder::init(
                 $currency,
@@ -97,13 +97,13 @@ final class OrderTest extends OpenMageTest
         // No synthetic line items were appended.
         self::assertCount(count($items), $result['items']);
 
-        // Invariant 1: item_total / tax_total are derived from the line items.
+        // Invariant 1: item_total is derived from the line items; tax_total is the quote's tax.
         self::assertSame(
             $helper->formatPrice($sumItems, $currency),
             $totals[Mage_Paypal_Model_Cart::TOTAL_SUBTOTAL]->getValue(),
         );
         self::assertSame(
-            $helper->formatPrice($sumTax, $currency),
+            $helper->formatPrice($tax, $currency),
             $totals[Mage_Paypal_Model_Cart::TOTAL_TAX]->getValue(),
         );
 
@@ -185,6 +185,32 @@ final class OrderTest extends OpenMageTest
     }
 
     /**
+     * A cart or product shortcut starts with an empty billing address, which leaves the payer to PayPal.
+     *
+     * @group Model
+     */
+    public function testBuildPayerFromBillingAddressSkipsAnEmptyAddress(): void
+    {
+        $quote = Mage::getModel('sales/quote');
+        $quote->setBillingAddress(Mage::getModel('sales/quote_address'));
+
+        // Developer mode turns the null-country lookup in validate() into an exception
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+            return true;
+        }, E_DEPRECATED | E_USER_DEPRECATED);
+        try {
+            $payer = self::$subject->buildPayerFromBillingAddress($quote);
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertNull($payer);
+        self::assertSame([], $deprecations);
+    }
+
+    /**
      * The payer email was once read from a quote field that does not exist, so PayPal never got one.
      *
      * @dataProvider providePayerEmailData
@@ -255,5 +281,66 @@ final class OrderTest extends OpenMageTest
         }
 
         self::assertSame('SET_PROVIDED_ADDRESS', $request['payment_source']['paypal']['experience_context']['shipping_preference']);
+    }
+
+    /**
+     * A module that registers a funding source with a payment_source_model decides its payment source.
+     *
+     * @group Model
+     */
+    public function testRegisteredFundingSourceBuildsItsOwnPaymentSource(): void
+    {
+        $paymentSource = PaymentSourceBuilder::init()->venmo(VenmoWalletRequestBuilder::init()->build())->build();
+        $builder = $this->createMock(Mage_Paypal_Model_Funding_SourceInterface::class);
+        $builder->expects(self::once())->method('buildPaymentSource')->willReturn($paymentSource);
+        $config = Mage::app()->getConfig();
+        $config->setNode(Mage_Paypal_Model_Config::XML_PATH_FUNDING_SOURCES . '/venmo/session', 'createVenmoOneTimePaymentSession');
+        $config->setNode(Mage_Paypal_Model_Config::XML_PATH_FUNDING_SOURCES . '/venmo/payment_source_model', 'example/venmo');
+        Mage::unregister('_singleton/example/venmo');
+        Mage::register('_singleton/example/venmo', $builder);
+        Mage::app()->getStore()->setConfig('payment/paypal/funding_sources', 'venmo');
+
+        try {
+            $result = (new ReflectionMethod(Subject::class, '_buildPaymentSource'))
+                ->invoke(new Subject(), Mage::getModel('sales/quote'), 'venmo', null, null);
+        } finally {
+            Mage::unregister('_singleton/example/venmo');
+            $node = $config->getNode(Mage_Paypal_Model_Config::XML_PATH_FUNDING_SOURCES);
+            unset($node->venmo);
+        }
+
+        self::assertSame($paymentSource, $result);
+    }
+
+    /**
+     * The SDK attaches the buyer's bank details itself; PayPal completes the order once the bank approves it.
+     *
+     * @group Model
+     */
+    public function testLocalPaymentMethodOrderIsCompletedOnApproval(): void
+    {
+        $subject = $this->createPartialMock(Subject::class, ['buildPurchaseUnit', 'buildPayerFromBillingAddress', 'getShippingPreference']);
+        $subject->method('buildPurchaseUnit')->willReturn(
+            PurchaseUnitRequestBuilder::init(AmountWithBreakdownBuilder::init('EUR', '1.00')->build())->build(),
+        );
+        $subject->method('buildPayerFromBillingAddress')->willReturn(null);
+        $subject->method('getShippingPreference')->willReturn('SET_PROVIDED_ADDRESS');
+
+        $helper = $this->createMock(Mage_Paypal_Model_Helper::class);
+        $helper->method('getPaymentIntent')->willReturn('CAPTURE');
+        Mage::unregister(self::HELPER_SINGLETON);
+        Mage::register(self::HELPER_SINGLETON, $helper);
+        Mage::app()->getStore()->setConfig('payment/paypal/funding_sources', 'eps');
+        ConfigTest::registerLocalPaymentMethod();
+
+        try {
+            $request = json_decode((string) json_encode($subject->buildOrderRequest(Mage::getModel('sales/quote'), '100000001', 'eps', true)), true);
+        } finally {
+            ConfigTest::unregisterLocalPaymentMethod();
+            Mage::unregister(self::HELPER_SINGLETON);
+        }
+
+        self::assertArrayNotHasKey('payment_source', $request);
+        self::assertSame('ORDER_COMPLETE_ON_PAYMENT_APPROVAL', $request['processing_instruction']);
     }
 }

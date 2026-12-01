@@ -49,9 +49,7 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
             $this->_validateCheckoutAgreements();
 
             // The cart may already be paid for: settle that payment before the buyer can start another one.
-            if (Mage::getSingleton('paypal/helper')->hasPendingPaypalCharge($this->_getQuote())
-                && $this->_getPlacement()->resolvePendingCharge($this->_getQuote()) instanceof Mage_Sales_Model_Order
-            ) {
+            if ($this->_getPlacement()->resolvePendingCharge($this->_getQuote()) instanceof Mage_Sales_Model_Order) {
                 $this->getResponse()
                     ->setHeader('Content-Type', self::CONTENT_TYPE_JSON)
                     ->setBody(Mage::helper('core')->jsonEncode([
@@ -89,11 +87,7 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
                     $this->_getQuote()->getStoreId(),
                 )
             ) {
-                Mage::getSingleton('core/session')->addNotice(
-                    Mage::helper('paypal')->__('To proceed to Checkout, please log in using your email address.'),
-                );
-                $this->_redirectLogin();
-                $this->_getCustomerSession()->setBeforeAuthUrl(Mage::getUrl('*/*/*', ['_current' => true]));
+                $this->_respondLoginRequired();
                 return;
             }
 
@@ -106,6 +100,10 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
             Mage::getSingleton('paypal/helper')->validateShippingMethodForQuote($this->_getQuote());
 
             $result = $this->_getPaypal()->create($this->_getQuote(), $fundingSource, true);
+            if (($result['success'] ?? false) !== true && !isset($result['message'])) {
+                $result['message'] = (string) ($result['error'] ?? Mage::helper('paypal')->__('Unable to initialize Express Checkout.'));
+            }
+
             $this->getResponse()
                 ->setHeader('Content-Type', self::CONTENT_TYPE_JSON)
                 ->setBody(Mage::helper('core')->jsonEncode($result));
@@ -148,25 +146,38 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
                     'success' => true,
                     'redirect_url' => $this->_getSuccessUrl(),
                 ]));
-        } catch (Exception $exception) {
+        } catch (Mage_Paypal_Model_Checkout_UnplacedPaymentException $exception) {
+            // The buyer was charged: leave the attempt unmarked so the webhook fallback still places the order.
             Mage::logException($exception);
-
-            // The buyer is now told this approval failed, so the webhook fallback must not charge it later.
-            if (!$exception instanceof Mage_Paypal_Model_Checkout_UnplacedPaymentException) {
-                try {
-                    $this->_getPlacement()->markCheckoutAttempt(
-                        $this->_getQuote(),
-                        (string) $this->getRequest()->getParam('order_id'),
-                    );
-                } catch (Exception $markException) {
-                    Mage::logException($markException);
-                }
-            }
 
             $this->getResponse()
                 ->setHeader('Content-Type', self::CONTENT_TYPE_JSON)->setBody(Mage::helper('core')->jsonEncode([
                     'success' => false,
                     'message' => $exception->getMessage(),
+                ]));
+        } catch (Exception $exception) {
+            Mage::logException($exception);
+
+            // The buyer is now told this approval failed, so the webhook fallback must not charge it later.
+            try {
+                $this->_getPlacement()->markCheckoutAttempt(
+                    $this->_getQuote(),
+                    (string) $this->getRequest()->getParam('order_id'),
+                );
+            } catch (Exception $markException) {
+                Mage::logException($markException);
+            }
+
+            // PayPal's re-approval page returns to the Express review, which an in-checkout order cannot use.
+            // The next click on the PayPal button starts a fresh order instead.
+            $message = $exception instanceof Mage_Paypal_Model_Exception && $exception->isPayerActionRequired()
+                ? Mage::helper('paypal')->__('PayPal needs you to confirm this payment again. Please click the PayPal button to continue.')
+                : $exception->getMessage();
+
+            $this->getResponse()
+                ->setHeader('Content-Type', self::CONTENT_TYPE_JSON)->setBody(Mage::helper('core')->jsonEncode([
+                    'success' => false,
+                    'message' => $message,
                 ]));
         }
     }
@@ -195,7 +206,7 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
                 $payment->unsAdditionalInformation((string) $key);
             }
 
-            $payment->setData(Mage_Paypal_Model_Payment::PAYPAL_ORDER_ID, null)
+            $payment->setData(Mage_Paypal_Model_Payment::PAYPAL_ORDER_ID)
                 ->setPaypalCorrelationId('')
                 ->save();
             $this->_getQuote()->setReservedOrderId(null)->save();
@@ -370,9 +381,7 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
      */
     private function _getCustomerSession(): Mage_Customer_Model_Session
     {
-        if (is_null($this->_customerSession)) {
-            $this->_customerSession = Mage::getSingleton('customer/session');
-        }
+        $this->_customerSession ??= Mage::getSingleton('customer/session');
 
         return $this->_customerSession;
     }
@@ -427,7 +436,8 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
             return;
         }
 
-        $postedAgreements = array_keys($this->getRequest()->getPost('agreement', []));
+        $postedAgreementData = $this->getRequest()->getPost('agreement', []);
+        $postedAgreements = is_array($postedAgreementData) ? array_keys($postedAgreementData) : [];
         if (array_diff($requiredAgreements, $postedAgreements) !== []) {
             Mage::throwException(
                 Mage::helper('paypal')->__('Please agree to all the terms and conditions before placing the order.'),
@@ -436,17 +446,24 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
     }
 
     /**
-     * Redirects the user to the customer login page.
+     * payment.js calls this endpoint with fetch(), which would follow an HTTP redirect to the HTML
+     * login page; it navigates to `redirect_url` instead.
      */
-    protected function _redirectLogin(): void
+    private function _respondLoginRequired(): void
     {
-        $this->setFlag('', 'no-dispatch', true);
-        $this->getResponse()->setRedirect(
-            Mage::helper('core/url')->addRequestParam(
-                Mage::helper('customer')->getLoginUrl(),
-                ['context' => 'checkout'],
-            ),
-        );
+        $message = Mage::helper('paypal')->__('To proceed to Checkout, please log in using your email address.');
+        Mage::getSingleton('core/session')->addNotice($message);
+        $this->_getCustomerSession()->setBeforeAuthUrl(Mage::getUrl('checkout/onepage', ['_secure' => true]));
+        $this->getResponse()
+            ->setHeader('Content-Type', self::CONTENT_TYPE_JSON)
+            ->setBody(Mage::helper('core')->jsonEncode([
+                'success' => false,
+                'redirect_url' => Mage::helper('core/url')->addRequestParam(
+                    Mage::helper('customer')->getLoginUrl(),
+                    ['context' => 'checkout'],
+                ),
+                'message' => $message,
+            ]));
     }
 
     /**

@@ -78,12 +78,12 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Variable property access on mixed.',
-    'count' => 4,
+    'count' => 7,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Config.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Variable property access on mixed.',
-    'count' => 1,
+    'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource.php',
 ];
 $ignoreErrors[] = [

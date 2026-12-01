@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Paypal\Model\Checkout;
 
+use Iterator;
 use Mage;
 use Mage_Core_Exception;
 use Mage_Core_Model_App_Emulation;
@@ -22,11 +23,11 @@ use Mage_Paypal_Model_Helper;
 use Mage_Paypal_Model_Payment;
 use Mage_Paypal_Model_Transaction;
 use Mage_Sales_Model_Order;
+use Mage_Sales_Model_Order_Payment_Transaction;
 use Mage_Sales_Model_Quote;
 use Mage_Sales_Model_Quote_Payment;
 use Mage_Sales_Model_Service_Quote;
 use OpenMage\Tests\Unit\OpenMageTest;
-use Override;
 use PaypalServerSdkLib\Http\ApiResponse;
 use PHPUnit\Framework\MockObject\MockObject;
 use RuntimeException;
@@ -43,7 +44,6 @@ final class PlacementTest extends OpenMageTest
     /** @var list<string> */
     private array $calls = [];
 
-    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -52,7 +52,6 @@ final class PlacementTest extends OpenMageTest
         Mage::register(self::CHECKOUT_SESSION_SINGLETON, new Varien_Object());
     }
 
-    #[Override]
     protected function tearDown(): void
     {
         Mage::unregister(self::CHECKOUT_SESSION_SINGLETON);
@@ -162,7 +161,9 @@ final class PlacementTest extends OpenMageTest
             ->willThrowException(new Mage_Paypal_Model_Exception('The PayPal payment amount no longer matches your quote total.'));
 
         $quote = $this->buildQuote();
-        $quote->getPayment()->expects(self::never())->method('save');
+        /** @var Mage_Sales_Model_Quote_Payment&MockObject $payment */
+        $payment = $quote->getPayment();
+        $payment->expects(self::never())->method('save');
 
         $subject = $this->buildSubject($helper);
         $subject->method('loadQuote')->willReturn($this->buildQuote());
@@ -176,6 +177,24 @@ final class PlacementTest extends OpenMageTest
         } catch (Mage_Paypal_Model_Exception) {
             self::assertSame(['prepare', 'validate'], $this->calls);
         }
+    }
+
+    /**
+     * PayPal captures the order of a local payment method on approval; capturing it too would race that.
+     *
+     * @group Model
+     */
+    public function testDoesNotChargeAnOrderPaypalCompletesOnApproval(): void
+    {
+        $subject = $this->buildSubject($this->buildHelper());
+        $subject->method('loadQuote')->willReturn($this->buildQuote());
+        $subject->method('fetchPaypalOrder')->willReturn($this->buildResponse('APPROVED', 'COMPLETED', 'ORDER_COMPLETE_ON_PAYMENT_APPROVAL'));
+        $subject->expects(self::never())->method('chargeApprovedOrder');
+
+        $this->expectException(Mage_Core_Exception::class);
+        $this->expectExceptionMessage('still being processed by PayPal');
+
+        $subject->placeApprovedOrder($this->buildQuote(), self::PAYPAL_ORDER_ID, true, false);
     }
 
     /**
@@ -195,15 +214,32 @@ final class PlacementTest extends OpenMageTest
     }
 
     /**
-     * @return array<string, array{string, bool}>
+     * @group Model
      */
-    public static function provideUnchargeableStates(): array
+    public function testOrderAwaitingReapprovalRaisesPayerActionRequired(): void
     {
-        return [
-            'approved, but only charged orders may be placed' => ['APPROVED', false],
-            'created, never approved by the buyer'            => ['CREATED', true],
-            'voided'                                          => ['VOIDED', true],
-        ];
+        $subject = $this->buildSubject($this->buildHelper());
+        $subject->method('loadQuote')->willReturn($this->buildQuote());
+        $subject->method('fetchPaypalOrder')->willReturn($this->buildResponse('PAYER_ACTION_REQUIRED'));
+        $subject->expects(self::never())->method('chargeApprovedOrder');
+
+        try {
+            $subject->placeApprovedOrder($this->buildQuote(), self::PAYPAL_ORDER_ID, true, false);
+            self::fail('Expected a PayPal exception.');
+        } catch (Mage_Paypal_Model_Exception $magePaypalModelException) {
+            self::assertTrue($magePaypalModelException->isPayerActionRequired());
+            self::assertSame(self::PAYPAL_ORDER_ID, $magePaypalModelException->getDebugData()['id'] ?? null);
+        }
+    }
+
+    /**
+     * @return Iterator<string, array{string, bool}>
+     */
+    public static function provideUnchargeableStates(): Iterator
+    {
+        yield 'approved, but only charged orders may be placed' => ['APPROVED', false];
+        yield 'created, never approved by the buyer' => ['CREATED', true];
+        yield 'voided' => ['VOIDED', true];
     }
 
     /**
@@ -215,6 +251,7 @@ final class PlacementTest extends OpenMageTest
     public function testRecordsTheChargeAttemptBeforeCharging(): void
     {
         $quote = $this->buildQuote();
+        /** @var Mage_Sales_Model_Quote_Payment&MockObject $payment */
         $payment = $quote->getPayment();
         $payment->method('save')->willReturnCallback(function () use ($payment) {
             $this->calls[] = 'attempt saved:' . $payment->getAdditionalInformation(Mage_Paypal_Model_Payment::PAYPAL_CHECKOUT_ATTEMPT_ORDER_ID);
@@ -231,8 +268,8 @@ final class PlacementTest extends OpenMageTest
         try {
             $subject->placeApprovedOrder($quote, self::PAYPAL_ORDER_ID);
             self::fail('A declined charge was reported as success.');
-        } catch (Mage_Paypal_Model_Exception $exception) {
-            self::assertSame('INSTRUMENT_DECLINED', $exception->getMessage());
+        } catch (Mage_Paypal_Model_Exception $magePaypalModelException) {
+            self::assertSame('INSTRUMENT_DECLINED', $magePaypalModelException->getMessage());
             self::assertSame(['prepare', 'attempt saved:' . self::PAYPAL_ORDER_ID, 'charge'], $this->calls);
         }
     }
@@ -334,22 +371,27 @@ final class PlacementTest extends OpenMageTest
         $helper = $this->buildHelper(pendingPaypalOrderId: self::PAYPAL_ORDER_ID);
 
         $quote = $this->buildQuote();
-        $quote->getPayment()->setAdditionalInformation(Mage_Paypal_Model_Payment::PAYPAL_CHECKOUT_ATTEMPT_ORDER_ID, self::PAYPAL_ORDER_ID);
-        $quote->getPayment()->expects(self::once())->method('save');
+        /** @var Mage_Sales_Model_Quote_Payment&MockObject $payment */
+        $payment = $quote->getPayment();
+        $payment->setAdditionalInformation(Mage_Paypal_Model_Payment::PAYPAL_CHECKOUT_ATTEMPT_ORDER_ID, self::PAYPAL_ORDER_ID);
+        $payment->setData(Mage_Paypal_Model_Payment::PAYPAL_ORDER_ID, self::PAYPAL_ORDER_ID);
+        $payment->expects(self::once())->method('save');
 
         $subject = $this->buildSubject($helper, [null], ['placeApprovedOrder']);
         $subject->method('fetchPaypalOrder')->willReturn($this->buildResponse('APPROVED'));
         $subject->expects(self::never())->method('placeApprovedOrder');
 
         self::assertNull($subject->resolvePendingCharge($quote));
-        self::assertNull($quote->getPayment()->getAdditionalInformation(Mage_Paypal_Model_Payment::PAYPAL_CHECKOUT_ATTEMPT_ORDER_ID));
+        self::assertNull($payment->getAdditionalInformation(Mage_Paypal_Model_Payment::PAYPAL_CHECKOUT_ATTEMPT_ORDER_ID));
+        self::assertTrue($payment->hasData(Mage_Paypal_Model_Payment::PAYPAL_ORDER_ID));
+        self::assertNull($payment->getData(Mage_Paypal_Model_Payment::PAYPAL_ORDER_ID));
     }
 
     /**
      * @dataProvider provideChargedPendingQuotes
      * @group Model
      */
-    public function testResolvePendingChargePlacesAChargedPayment(bool $hasRecordedCapture): void
+    public function testResolvePendingChargePlacesAChargedPayment(bool $hasRecordedCapture, string $captureStatus): void
     {
         $order = Mage::getModel('sales/order')->setId(7);
         $helper = $this->createMock(Mage_Paypal_Model_Helper::class);
@@ -358,9 +400,9 @@ final class PlacementTest extends OpenMageTest
         $helper->method('acquirePaypalOrderLock')->willReturn(true);
 
         $subject = $this->buildSubject($helper, [null], ['placeApprovedOrder']);
-        $subject->expects($hasRecordedCapture ? self::never() : self::once())
+        $subject->expects(self::once())
             ->method('fetchPaypalOrder')
-            ->willReturn($this->buildResponse('COMPLETED'));
+            ->willReturn($this->buildResponse('COMPLETED', $captureStatus));
         $subject->expects(self::once())
             ->method('placeApprovedOrder')
             ->with(self::isInstanceOf(Mage_Sales_Model_Quote::class), self::PAYPAL_ORDER_ID, false, false)
@@ -370,14 +412,51 @@ final class PlacementTest extends OpenMageTest
     }
 
     /**
-     * @return array<string, array{bool}>
+     * @return Iterator<string, array{bool, string}>
      */
-    public static function provideChargedPendingQuotes(): array
+    public static function provideChargedPendingQuotes(): Iterator
     {
-        return [
-            'capture recorded on the quote'          => [true],
-            'attempt only, PayPal reports completed' => [false],
-        ];
+        yield 'capture recorded on the quote' => [true, 'COMPLETED'];
+        yield 'attempt only, PayPal reports completed' => [false, 'COMPLETED'];
+        yield 'partially refunded capture still pays for the order' => [true, 'PARTIALLY_REFUNDED'];
+    }
+
+    /**
+     * @dataProvider provideReversedCaptures
+     * @group Model
+     */
+    public function testResolvePendingChargeForgetsAReversedCharge(string $captureStatus): void
+    {
+        $helper = $this->buildHelper(pendingPaypalOrderId: self::PAYPAL_ORDER_ID);
+        $helper->method('hasUnplacedPaypalPayment')->willReturn(true);
+
+        $quote = $this->buildQuote();
+        /** @var Mage_Sales_Model_Quote_Payment&MockObject $payment */
+        $payment = $quote->getPayment();
+        $payment->setAdditionalInformation(Mage_Sales_Model_Order_Payment_Transaction::RAW_DETAILS, ['capture_id' => 'CAP-1'])
+            ->setAdditionalInformation(Mage_Paypal_Model_Payment::PAYPAL_CAPTURED_AMOUNT, 10.0)
+            ->setData(Mage_Paypal_Model_Payment::PAYPAL_ORDER_ID, self::PAYPAL_ORDER_ID)
+            ->setPaypalCorrelationId('CAP-1');
+        $payment->expects(self::once())->method('save');
+
+        $subject = $this->buildSubject($helper, [null], ['placeApprovedOrder']);
+        $subject->method('fetchPaypalOrder')->willReturn($this->buildResponse('COMPLETED', $captureStatus));
+        $subject->expects(self::never())->method('placeApprovedOrder');
+
+        self::assertNull($subject->resolvePendingCharge($quote));
+        self::assertNull($payment->getAdditionalInformation(Mage_Sales_Model_Order_Payment_Transaction::RAW_DETAILS));
+        self::assertNull($payment->getAdditionalInformation(Mage_Paypal_Model_Payment::PAYPAL_CAPTURED_AMOUNT));
+        self::assertNull($payment->getData(Mage_Paypal_Model_Payment::PAYPAL_ORDER_ID));
+        self::assertNull($payment->getPaypalCorrelationId());
+    }
+
+    /**
+     * @return Iterator<string, array{string}>
+     */
+    public static function provideReversedCaptures(): Iterator
+    {
+        yield 'refunded by the merchant' => ['REFUNDED'];
+        yield 'declined by PayPal' => ['DECLINED'];
     }
 
     /**
@@ -396,16 +475,14 @@ final class PlacementTest extends OpenMageTest
     }
 
     /**
-     * @return array<string, array{bool, bool, ?string, ?string}>
+     * @return Iterator<string, array{bool, bool, (null|string), (null|string)}>
      */
-    public static function provideSkippedRecoveries(): array
+    public static function provideSkippedRecoveries(): Iterator
     {
-        return [
-            'order already placed'                     => [true, true, null, null],
-            'no open cart for the PayPal order'        => [false, false, null, null],
-            'shortcut approval awaits the review page' => [false, true, self::PAYPAL_ORDER_ID, null],
-            'checkout already handled this approval'   => [false, true, null, self::PAYPAL_ORDER_ID],
-        ];
+        yield 'order already placed' => [true, true, null, null];
+        yield 'no open cart for the PayPal order' => [false, false, null, null];
+        yield 'shortcut approval awaits the review page' => [false, true, self::PAYPAL_ORDER_ID, null];
+        yield 'checkout already handled this approval' => [false, true, null, self::PAYPAL_ORDER_ID];
     }
 
     /**
@@ -428,15 +505,13 @@ final class PlacementTest extends OpenMageTest
     }
 
     /**
-     * @return array<string, array{bool, ?string, ?string, bool}>
+     * @return Iterator<string, array{bool, (null|string), (null|string), bool}>
      */
-    public static function provideRecoverableEvents(): array
+    public static function provideRecoverableEvents(): Iterator
     {
-        return [
-            'untouched in-checkout approval is charged' => [true, null, null, true],
-            'shortcut capture is placed'                => [false, self::PAYPAL_ORDER_ID, null, false],
-            'capture after a checkout attempt'          => [false, null, self::PAYPAL_ORDER_ID, true],
-        ];
+        yield 'untouched in-checkout approval is charged' => [true, null, null, true];
+        yield 'shortcut capture is placed' => [false, self::PAYPAL_ORDER_ID, null, false];
+        yield 'capture after a checkout attempt' => [false, null, self::PAYPAL_ORDER_ID, true];
     }
 
     /**
@@ -445,7 +520,9 @@ final class PlacementTest extends OpenMageTest
     public function testMarkCheckoutAttemptOnlyForTheQuotesCurrentPaypalOrder(): void
     {
         $quote = $this->buildQuote();
-        $quote->getPayment()->expects(self::once())->method('save');
+        /** @var Mage_Sales_Model_Quote_Payment&MockObject $payment */
+        $payment = $quote->getPayment();
+        $payment->expects(self::once())->method('save');
 
         $helper = $this->createMock(Mage_Paypal_Model_Helper::class);
         $helper->method('getQuotePaypalOrderId')->willReturn(self::PAYPAL_ORDER_ID);
@@ -462,7 +539,7 @@ final class PlacementTest extends OpenMageTest
 
     /**
      * @param  list<null|Mage_Sales_Model_Order> $foundOrders  successive results of findOrderByPaypalOrderId()
-     * @param  list<string>                      $extraMethods
+     * @param  list<non-empty-string>            $extraMethods
      * @return MockObject&Subject
      */
     private function buildSubject(Mage_Paypal_Model_Helper $helper, array $foundOrders = [null], array $extraMethods = []): Subject
@@ -590,13 +667,17 @@ final class PlacementTest extends OpenMageTest
     /**
      * @return ApiResponse&MockObject
      */
-    private function buildResponse(string $status, string $captureStatus = 'COMPLETED'): ApiResponse
+    private function buildResponse(string $status, string $captureStatus = 'COMPLETED', ?string $processingInstruction = null): ApiResponse
     {
         $order = [
             'id' => self::PAYPAL_ORDER_ID,
             'intent' => 'CAPTURE',
             'status' => $status,
         ];
+        if ($processingInstruction !== null) {
+            $order['processing_instruction'] = $processingInstruction;
+        }
+
         if ($status === 'COMPLETED') {
             $order['purchase_units'] = [['payments' => ['captures' => [['id' => 'CAP-1', 'status' => $captureStatus]]]]];
         }

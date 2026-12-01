@@ -67,7 +67,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Newsletter/Problem.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::addTemplateInfo().',
+    'rawMessage' => 'Call to an undefined method object::addOnlyUnsentFilter().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Newsletter/Subscriber.php',
 ];
@@ -542,11 +542,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option/Type/File.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Eav_Model_Entity_Collection_Abstract::getStoreId().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Status.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getFlatUpdateSelect().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Status.php',
@@ -808,7 +803,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::prepareCondition().',
-    'count' => 1,
+    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Advanced.php',
 ];
 $ignoreErrors[] = [
@@ -1352,21 +1347,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Payment/Model/Config.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getAddress().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Order.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getEmailAddress().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Order.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getName().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Order.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Sales_Model_Order|Mage_Sales_Model_Quote::collectTotals().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Payment.php',
@@ -1667,7 +1647,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/price.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getPrices().',
+    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getTotalPrices().',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/rss/catalog/product/price.phtml',
 ];
@@ -1733,7 +1713,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getTracking().',
-    'count' => 3,
+    'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/shipping/tracking/popup.phtml',
 ];
 $ignoreErrors[] = [
@@ -1850,66 +1830,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Varien_Simplexml_Config_Cache_Abstract::save().',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Simplexml/Config.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Dataflow_Model_Convert_Adapter_Http_Curl::restrictProtocolsWrapper().',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Dataflow/Model/Convert/Adapter/Http/CurlTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Dataflow_Model_Convert_Adapter_Http_Curl::validateUriWrapper().',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Dataflow/Model/Convert/Adapter/Http/CurlTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Downloadable_Helper_Download::getAllowedAddressWrapper().',
-    'count' => 7,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Helper/DownloadTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Downloadable_Helper_Download::getAllowedUrlPrefixesWrapper().',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Helper/DownloadTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Downloadable_Helper_Download::getHandleWrapper().',
-    'count' => 2,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Helper/DownloadTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Downloadable_Helper_Download::isAllowedByPrefixWrapper().',
-    'count' => 10,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Helper/DownloadTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Downloadable_Helper_Download::isPublicAddressWrapper().',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Helper/DownloadTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Downloadable_Helper_Download::setUrl().',
-    'count' => 2,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Helper/DownloadTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Downloadable_Helper_Download::validateUrlWrapper().',
-    'count' => 3,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Helper/DownloadTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Downloadable_Model_Link_UrlAudit::notify().',
-    'count' => 2,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Model/Link/UrlAuditTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::setRevoked().',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Oauth/Block/Customer/Token/ListTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::setGrandTotal().',
-    'count' => 2,
-    'path' => __DIR__ . '/../tests/unit/Mage/Payment/Model/Method/FreeTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];
